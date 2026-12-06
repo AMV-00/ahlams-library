@@ -15,6 +15,26 @@ const FIELDS = ["title", "title_en", "tab", "type", "sub", "summary_ar", "summar
 const ID = /^[a-z0-9][a-z0-9-]{1,80}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+// Links must open for a person on her phone: unwrap Google redirect wrappers
+// (google.com/url?q=...) and drop Workable's ".md" (the machine-readable copy the
+// jobs task fetches; in a browser it is not the job page).
+function fixUrl(u) {
+  if (typeof u !== "string") return u;
+  let s = u.trim();
+  for (let i = 0; i < 3; i++) {
+    let x; try { x = new URL(s); } catch { return s; }
+    if (/(^|\.)google\.[a-z.]+$/i.test(x.hostname) && x.pathname === "/url") {
+      const t = x.searchParams.get("q") || x.searchParams.get("url");
+      if (t && /^https?:\/\//i.test(t)) { s = t; continue; }
+    }
+    if (/(^|\.)workable\.com$/i.test(x.hostname) && /\.md$/i.test(x.pathname)) {
+      x.pathname = x.pathname.replace(/\.md$/i, ""); s = x.toString();
+    }
+    break;
+  }
+  return s;
+}
+
 function clean(raw, where) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error(`${where}: item must be an object`);
   const id = String(raw.id ?? raw.slug ?? "").trim().toLowerCase();
@@ -31,6 +51,7 @@ function clean(raw, where) {
     } else if (v !== null) {
       if (typeof v !== "string") throw new Error(`${where} ${id}: ${k} must be text`);
       v = v.trim().slice(0, 4000);
+      if (k === "url" || k === "file_url") v = fixUrl(v);
       if ((k === "url" || k === "file_url") && !/^https?:\/\//i.test(v)) throw new Error(`${where} ${id}: ${k} must start with http(s)://`);
     }
     row[k] = v;
@@ -50,9 +71,8 @@ function parse(file) {
 }
 
 const files = readdirSync(DIR).filter(f => f.endsWith(".json") && !f.startsWith("_")).sort();
-if (!files.length) { console.log("inbox: nothing to upload"); process.exit(0); }
 const parsed = files.map(f => [f, parse(f)]); // throws (and fails the run) before touching the DB
-if (DRY) { for (const [f, p] of parsed) console.log(`ok ${f}: ${p.items.length} items, ${p.del.length} deletes, prune ${p.prune.join(",") || "-"}`); process.exit(0); }
+if (DRY) { if (!files.length) console.log("inbox: nothing to upload"); for (const [f, p] of parsed) console.log(`ok ${f}: ${p.items.length} items, ${p.del.length} deletes, prune ${p.prune.join(",") || "-"}`); process.exit(0); }
 
 const { SUPABASE_URL, SUPABASE_SECRET_KEY } = process.env;
 if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) { console.error("missing SUPABASE_URL or SUPABASE_SECRET_KEY"); process.exit(1); }
@@ -89,3 +109,12 @@ for (const [file, { items, del, prune }] of parsed) {
   unlinkSync(join(DIR, file));
   console.log(`${file}: +${added} new, ${updated} updated, ${skipped} duplicates skipped, ${removed} removed`);
 }
+
+// Sweep: fix links already in the table (also runs on a manual workflow_dispatch with no files).
+let fixed = 0;
+for (const x of must(await sb.from("items").select("id,url,file_url"), "read urls")) {
+  const patch = {};
+  for (const k of ["url", "file_url"]) if (x[k] && fixUrl(x[k]) !== x[k]) patch[k] = fixUrl(x[k]);
+  if (Object.keys(patch).length) { must(await sb.from("items").update(patch).eq("id", x.id), `fix url ${x.id}`); console.log(`fixed link ${x.id}: ${patch.url || patch.file_url}`); fixed++; }
+}
+console.log(`links fixed: ${fixed}`);
