@@ -56,11 +56,11 @@ const UI = {
 const CAT = {
   ar:{def:"دوبي",ph:"اسأليني عن أي شي في مكتبتك",nameLbl:"اسمها",save:"حفظ",hi:n=>`هلا! أنا ${n}. أقدر أشرح لك أي مصدر، أختبرك، أو أقترح وش تبدين فيه.`,
     q:["وش أبدأ فيه الحين؟","اختبريني في مهارة FDE","لخصي لي قسم السيكيورتي"],think:"أفكر…",err:"ما قدرت أرد الحين، جربي بعد شوي.",
-    done:n=>`أحسنتي! خلصتي «${n}» 🎉`,listen:"اسمعي",sub:"مساعدتك في المكتبة",askCard:"اسألي",
+    done:n=>`أحسنتي! خلصتي «${n}» 🎉`,listen:"اسمعي",sub:"مساعدتك في المكتبة",askCard:"اسألي",applyCard:"جهزي تقديمي",
     tools:{newChat:"محادثة جديدة",voice:"اقرئي الردود بصوت",set:"الإعدادات",grow:"تكبير الشاشة",shrink:"تصغير لشريط جانبي",close:"إغلاق",send:"إرسال"}},
   en:{def:"Dobby",ph:"Ask me anything about your library",nameLbl:"Name",save:"Save",hi:n=>`Hi! I'm ${n}. I can explain any resource, quiz you, or suggest what to start next.`,
     q:["What should I start now?","Quiz me on an FDE skill","Summarize my security section"],think:"Thinking…",err:"I couldn't answer right now, try again shortly.",
-    done:n=>`Well done! You finished "${n}" 🎉`,listen:"Listen",sub:"Your library assistant",askCard:"Ask",
+    done:n=>`Well done! You finished "${n}" 🎉`,listen:"Listen",sub:"Your library assistant",askCard:"Ask",applyCard:"Help me apply",
     tools:{newChat:"New chat",voice:"Read replies aloud",set:"Settings",grow:"Full screen",shrink:"Back to side panel",close:"Close",send:"Send"}}
 };
 
@@ -164,7 +164,7 @@ function render(){
         ${d!==null&&x.status!==2?`<span class="duep${d<0?" over":""}">${esc(u.due(d))}</span>`:""}</div>
         ${sum?`<p class="sum${long?" clamp":""}">${esc(sum)}</p>${long?`<button class="more" type="button" aria-expanded="false">${esc(u.more)}</button>`:""}`:""}${x.notes?`<p class="note">${esc(x.notes)}</p>`:""}
         <div class="foot"><div class="links">${url?`<a class="open" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(u.open)}${ext}</a>`:""}${file?`<a href="${esc(file)}" target="_blank" rel="noopener noreferrer">${esc(FILE_PREFIX&&file.startsWith(FILE_PREFIX)?"📎 "+u.myFile:u.file)}</a>`:""}</div>
-        <div class="acts"><button class="ask" type="button" data-title="${esc(title)}" data-id="${esc(x.id)}"><img src="cat/explain.png" alt="" width="20" height="20">${esc(C().askCard)}</button>
+        <div class="acts"><button class="ask" type="button" data-title="${esc(title)}" data-id="${esc(x.id)}"><img src="cat/explain.png" alt="" width="20" height="20">${esc(x.type==="job"?C().applyCard:C().askCard)}</button>
         <label class="stw" data-s="${x.status}"><span class="vh">${esc(u.stLabel)}</span><select class="st" data-id="${esc(x.id)}">${STATUS[lang].map((n,i)=>`<option value="${i}"${i===x.status?" selected":""}>${esc(n)}</option>`).join("")}</select></label></div></div>
       </article>`}).join("");
     if(window.gsap&&!reduce) gsap.from("#grid .card",{y:firstPaint?8:4,opacity:0,duration:.3,stagger:.03,ease:"power2.out",clearProps:"transform,opacity"});
@@ -214,6 +214,7 @@ document.addEventListener("click",async e=>{
       const {data:blob,error}=await sb.storage.from("files").download(path);
       if(!error&&blob) await LibAttach.addFile(new File([blob],path.split("/").pop().replace(/^u-[a-z0-9]+-/,""),{type:blob.type||"application/pdf"}));
     }
+    if(it&&it.type==="job"){ ask(applyPrompt(it)); return; }
     ask((lang==="ar"?"اشرحي لي هذا المصدر ووش أستفيد منه: ":"Explain this resource and what I get from it: ")+ak.dataset.title)}
 });
 $("lang").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";try{localStorage.setItem("lib-lang",lang)}catch(_){}applyLang();render();paintCat()});
@@ -351,6 +352,13 @@ function addMsg(who,text,keep=true){
 function setReply(el,text){ el.dataset.raw=text; el.closest(".m").classList.add("md"); el.innerHTML=window.LibMd.render(text); $("msgs").scrollTop=1e9; }
 function speak(t){ if(window.LibDobby) LibDobby.say(t); else window.LibVoice.speak(window.LibVoice.shortSpoken(t)); }   // always the SHORT spoken version, never the table
 function stopSpeaking(){ window.LibVoice.stop(); }
+/* "جهزي تقديمي" on a job card: Dobby reads the job page (the link is fetched like a pasted one) and writes what she pastes into the form. */
+function applyPrompt(x){
+  const u=safeUrl(x.url), info=[x.title_en||x.title,x.sub].filter(Boolean).join(" · ");
+  return lang==="ar"
+    ?`ساعديني أقدّم بسرعة على: ${info}${u?"\n"+u:""}\nاكتبي لي جاهز للنسخ: 1) خطاب تغطية قصير بالإنجليزي (5-6 أسطر) 2) جواب قصير لـ "Why do you want this role?" 3) أهم 3 كلمات مفتاحية من الإعلان أحطها في سيرتي. وقولي لي إذا الوظيفة تطلب خبرة أكثر من سنة.`
+    :`Help me apply quickly to: ${info}${u?"\n"+u:""}\nWrite, ready to copy: 1) a short cover letter (5-6 lines) 2) a short answer to "Why do you want this role?" 3) the top 3 keywords from the ad to put in my CV. Tell me if it asks for more than 1 year of experience.`;
+}
 async function ask(text){
   if(busy||!text.trim()) return;
   busy=true; addMsg("me",text); setPose("think"); const bubble=addMsg("cat",C().think,false);
