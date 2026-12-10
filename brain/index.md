@@ -26,3 +26,4 @@ Open: real call to `cat` after the model fix must be confirmed with scripts/test
 - [Decision: CLF-C02 study mode + add-item form](decisions/2026-11-23-clf-c02-study.md) — 📘 panel, tracked quizzes (config "clf"), study chat notes in _shared/clf.ts; stubbed e2e OK
 - [Lesson: job links must be the human page](lessons/job-links-workable-md.md) — fixUrl + table sweep in inbox-upload.mjs (PR #23)
 - [Decision: grad programs all regions, jobs 0-1 years, «جهزي تقديمي»](decisions/2026-12-10-grad-programs-0-1-years.md)
+- [Decision: «ملفي» + copy buttons + job statuses](decisions/2026-12-10-apply-profile.md) — config "profile", body.profile to cat; stubbed e2e 12/12
