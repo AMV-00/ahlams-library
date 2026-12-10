@@ -35,6 +35,20 @@ function fixUrl(u) {
   return s;
 }
 
+// Jobs must ask for 0-1 years (her rule, 2026-12-10). Reads the experience part of
+// `sub` ("city · field · experience"): "2+ سنة", "1-3 سنوات", "2-4 years" -> min years.
+// Graduate programs and "مبتدئ"/"لم تذكر الخبرة" pass. Returns null when no number is given.
+export function minYears(sub) {
+  if (typeof sub !== "string") return null;
+  const exp = sub.split("·").map(s => s.trim()).filter(Boolean).pop() || "";
+  if (!/سن|عام|year|yr/i.test(exp)) return null;
+  const n = exp.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).match(/(\d+(?:\.\d+)?)/);
+  if (n) return Number(n[1]);
+  if (/سنتين|سنتان/.test(exp)) return 2;
+  return null;
+}
+const tooSenior = row => row.tab === "c-jobs" && (minYears(row.sub) ?? 0) > 1;
+
 function clean(raw, where) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error(`${where}: item must be an object`);
   const id = String(raw.id ?? raw.slug ?? "").trim().toLowerCase();
@@ -94,6 +108,7 @@ for (const [file, { items, del, prune }] of parsed) {
       continue;
     }
     if (!row.title) throw new Error(`${file} ${row.id}: new item needs a title`);
+    if (tooSenior(row)) { console.log(`skip ${row.id}: asks more than 1 year (${row.sub})`); skipped++; continue; }
     const dupUrl = row.url && urls.has(row.url.replace(/\/+$/, ""));
     const dupTitle = titles.has(`${row.tab || "misc"}|${norm(row.title)}`);
     if (dupUrl || dupTitle) { console.log(`skip ${row.id}: duplicate ${dupUrl ? "url" : "title"}`); skipped++; continue; }
@@ -118,3 +133,9 @@ for (const x of must(await sb.from("items").select("id,url,file_url"), "read url
   if (Object.keys(patch).length) { must(await sb.from("items").update(patch).eq("id", x.id), `fix url ${x.id}`); console.log(`fixed link ${x.id}: ${patch.url || patch.file_url}`); fixed++; }
 }
 console.log(`links fixed: ${fixed}`);
+
+// Sweep: remove untouched jobs (status 0) that ask more than 1 year.
+const senior = must(await sb.from("items").select("id,tab,sub,status").eq("tab", "c-jobs").eq("status", 0), "read jobs").filter(tooSenior);
+if (senior.length) must(await sb.from("items").delete().in("id", senior.map(x => x.id)), "delete senior jobs");
+for (const x of senior) console.log(`removed ${x.id}: asks more than 1 year (${x.sub})`);
+console.log(`jobs over 1 year removed: ${senior.length}`);
