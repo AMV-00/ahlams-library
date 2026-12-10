@@ -42,6 +42,7 @@ export function minYears(sub) {
   if (typeof sub !== "string") return null;
   const exp = sub.split("·").map(s => s.trim()).filter(Boolean).pop() || "";
   if (!/سن|عام|year|yr/i.test(exp)) return null;
+  if (/تخرج|خريج|graduat/i.test(exp)) return null; // "حديثو التخرج (خلال سنتين)" is a graduate program, not experience
   const n = exp.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).match(/(\d+(?:\.\d+)?)/);
   if (n) return Number(n[1]);
   if (/سنتين|سنتان/.test(exp)) return 2;
