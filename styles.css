@@ -445,3 +445,19 @@ body.chat-full form.settings{font-size:.8em}
 .qz-res{display:flex;flex-direction:column;gap:8px}
 .qz-v{margin:0;font-weight:500}.qz-v.good{color:var(--done)}.qz-v.low{color:var(--due)}
 .qz-v span{color:var(--ink);font-weight:400}
+/* «ملفي» application profile */
+.prof{flex-direction:column;gap:12px}
+.prof-h b{font-size:16px}
+.prof-h p{margin:4px 0 0;color:var(--ink-2);font-size:13px}
+.pf label{display:block;font-size:13px;margin-bottom:4px;color:var(--ink)}
+.pf-row{display:flex;gap:8px;align-items:flex-start}
+.pf-row input,.pf-row textarea{flex:1;min-width:0;background:var(--panel-2);border:1px solid var(--ctl);border-radius:8px;color:var(--ink);font:inherit;padding:8px 12px}
+.pf-row textarea{resize:vertical;min-height:64px}
+.pf-cp{flex:none;white-space:nowrap}
+.pf-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* copy button under each ready-to-copy block in Dobby's replies */
+.m.md pre{white-space:pre-wrap;word-break:break-word}
+.cpy{display:inline-block;margin:0 0 12px;background:var(--panel-2);border:1px solid var(--ctl);color:var(--ink);border-radius:8px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+.cpy:hover{border-color:var(--accent)}
+@media (max-width:520px){.hbtns{flex-wrap:wrap;justify-content:flex-end}}
+#profBox{scroll-margin-top:150px}

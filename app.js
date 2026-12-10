@@ -25,6 +25,9 @@ const TYPES = {
   event:{ar:"فعالية",en:"Event",ic:'<path d="M4 6h16v14H4z"/><path d="M4 10h16M8 3v5M16 3v5"/><path d="M9 15h2"/>'}
 };
 const STATUS = {ar:["ما بديت","أتعلم","خلصت"],en:["Not started","Learning","Done"]};
+/* job cards track applying instead of learning (same 0/1/2 values) */
+const STATUS_JOB = {ar:["ما قدّمت","أجهّز","قدّمت ✓"],en:["Not applied","Preparing","Applied ✓"]};
+const stNames = x => (x&&x.type==="job"?STATUS_JOB:STATUS)[lang];
 const UI = {
   ar:{sub:"كل اللي تبين تتعلمينه في مكان واحد",q:"ابحثي في مكتبتك",prog:(t,d,n)=>`تقدمك في ${t}: ${d} من ${n}`,open:"المصدر",file:"النسخة المحفوظة",
     emptyT:"ما فيه شي هنا لسه",emptyB:"أضيفي عناصر من Supabase أو من سكربت الـ seed.",noMatch:"ما لقيت شي يطابق بحثك.",
@@ -56,15 +59,16 @@ const UI = {
 const CAT = {
   ar:{def:"دوبي",ph:"اسأليني عن أي شي في مكتبتك",nameLbl:"اسمها",save:"حفظ",hi:n=>`هلا! أنا ${n}. أقدر أشرح لك أي مصدر، أختبرك، أو أقترح وش تبدين فيه.`,
     q:["وش أبدأ فيه الحين؟","اختبريني في مهارة FDE","لخصي لي قسم السيكيورتي"],think:"أفكر…",err:"ما قدرت أرد الحين، جربي بعد شوي.",
-    done:n=>`أحسنتي! خلصتي «${n}» 🎉`,listen:"اسمعي",sub:"مساعدتك في المكتبة",askCard:"اسألي",applyCard:"جهزي تقديمي",
+    done:n=>`أحسنتي! خلصتي «${n}» 🎉`,applied:n=>`بالتوفيق! قدّمتي على «${n}» 🤞`,noProfile:"عبّي «ملفي» أول عشان أكتب عنك أنتِ مو كلام عام.",copy:"نسخ",copied:"انتسخ ✓",listen:"اسمعي",sub:"مساعدتك في المكتبة",askCard:"اسألي",applyCard:"جهزي تقديمي",
     tools:{newChat:"محادثة جديدة",voice:"اقرئي الردود بصوت",set:"الإعدادات",grow:"تكبير الشاشة",shrink:"تصغير لشريط جانبي",close:"إغلاق",send:"إرسال"}},
   en:{def:"Dobby",ph:"Ask me anything about your library",nameLbl:"Name",save:"Save",hi:n=>`Hi! I'm ${n}. I can explain any resource, quiz you, or suggest what to start next.`,
     q:["What should I start now?","Quiz me on an FDE skill","Summarize my security section"],think:"Thinking…",err:"I couldn't answer right now, try again shortly.",
-    done:n=>`Well done! You finished "${n}" 🎉`,listen:"Listen",sub:"Your library assistant",askCard:"Ask",applyCard:"Help me apply",
+    done:n=>`Well done! You finished "${n}" 🎉`,applied:n=>`Good luck with "${n}" 🤞`,noProfile:"Fill in «My profile» first so I write about you, not generic text.",copy:"Copy",copied:"Copied ✓",listen:"Listen",sub:"Your library assistant",askCard:"Ask",applyCard:"Help me apply",
     tools:{newChat:"New chat",voice:"Read replies aloud",set:"Settings",grow:"Full screen",shrink:"Back to side panel",close:"Close",send:"Send"}}
 };
 
 let ttsVoice = "noura";
+let applyProfile = "";   // «ملفي» text, sent with job-application chats until a new chat
 let typeFilter = "", soonOnly = false, sortBy = "due";
 try { sortBy = localStorage.getItem("lib-sort") || "due"; } catch (e) {}
 let lang = "ar", tab = "all", statusFilter = null, items = [], custom = [], firstPaint = true, name = "";
@@ -131,7 +135,7 @@ function render(){
   $("pbar").style.width=(base.length?Math.round(done/base.length*100):0)+"%";
   const nSoon=base.filter(isSoon).length; if(!nSoon) soonOnly=false;
   $("counts").innerHTML=`<button class="chip" type="button" data-sf="" aria-pressed="${statusFilter===null}">${esc(u.allSt)} <b>${base.length}</b></button>`
-    +[0,1,2].map(s=>`<button class="chip" type="button" data-sf="${s}" aria-pressed="${statusFilter===s}">${STATUS[lang][s]} <b>${base.filter(x=>x.status===s).length}</b></button>`).join("")
+    +[0,1,2].map(s=>`<button class="chip" type="button" data-sf="${s}" aria-pressed="${statusFilter===s}">${esc((base.length&&base.every(x=>x.type==="job")?STATUS_JOB:STATUS)[lang][s])} <b>${base.filter(x=>x.status===s).length}</b></button>`).join("")
     +(nSoon?`<button class="chip soon" type="button" id="soonBtn" aria-pressed="${soonOnly}">${esc(u.soon)} <b>${nSoon}</b></button>`:"");
   const types=[...new Set(base.map(x=>TYPES[x.type]?x.type:"article"))];
   if(typeFilter&&!types.includes(typeFilter)) typeFilter="";
@@ -165,7 +169,7 @@ function render(){
         ${sum?`<p class="sum${long?" clamp":""}">${esc(sum)}</p>${long?`<button class="more" type="button" aria-expanded="false">${esc(u.more)}</button>`:""}`:""}${x.notes?`<p class="note">${esc(x.notes)}</p>`:""}
         <div class="foot"><div class="links">${url?`<a class="open" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(u.open)}${ext}</a>`:""}${file?`<a href="${esc(file)}" target="_blank" rel="noopener noreferrer">${esc(FILE_PREFIX&&file.startsWith(FILE_PREFIX)?"📎 "+u.myFile:u.file)}</a>`:""}</div>
         <div class="acts"><button class="ask" type="button" data-title="${esc(title)}" data-id="${esc(x.id)}"><img src="cat/explain.png" alt="" width="20" height="20">${esc(x.type==="job"?C().applyCard:C().askCard)}</button>
-        <label class="stw" data-s="${x.status}"><span class="vh">${esc(u.stLabel)}</span><select class="st" data-id="${esc(x.id)}">${STATUS[lang].map((n,i)=>`<option value="${i}"${i===x.status?" selected":""}>${esc(n)}</option>`).join("")}</select></label></div></div>
+        <label class="stw" data-s="${x.status}"><span class="vh">${esc(u.stLabel)}</span><select class="st" data-id="${esc(x.id)}">${stNames(x).map((n,i)=>`<option value="${i}"${i===x.status?" selected":""}>${esc(n)}</option>`).join("")}</select></label></div></div>
       </article>`}).join("");
     if(window.gsap&&!reduce) gsap.from("#grid .card",{y:firstPaint?8:4,opacity:0,duration:.3,stagger:.03,ease:"power2.out",clearProps:"transform,opacity"});
     firstPaint=false;
@@ -214,7 +218,11 @@ document.addEventListener("click",async e=>{
       const {data:blob,error}=await sb.storage.from("files").download(path);
       if(!error&&blob) await LibAttach.addFile(new File([blob],path.split("/").pop().replace(/^u-[a-z0-9]+-/,""),{type:blob.type||"application/pdf"}));
     }
-    if(it&&it.type==="job"){ ask(applyPrompt(it)); return; }
+    if(it&&it.type==="job"){
+      applyProfile=window.LibApply?await LibApply.text():"";
+      if(!applyProfile) toast(C().noProfile,5000);
+      if(it.status===0) setStatus(it,1);   // "أجهّز"
+      ask(applyPrompt(it)); return; }
     ask((lang==="ar"?"اشرحي لي هذا المصدر ووش أستفيد منه: ":"Explain this resource and what I get from it: ")+ak.dataset.title)}
 });
 $("lang").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";try{localStorage.setItem("lib-lang",lang)}catch(_){}applyLang();render();paintCat()});
@@ -349,15 +357,20 @@ function addMsg(who,text,keep=true){
   if(keep) history.push({role:who==="me"?"user":"assistant",content:text});
   return span;
 }
-function setReply(el,text){ el.dataset.raw=text; el.closest(".m").classList.add("md"); el.innerHTML=window.LibMd.render(text); $("msgs").scrollTop=1e9; }
+function setReply(el,text){ el.dataset.raw=text; el.closest(".m").classList.add("md"); el.innerHTML=window.LibMd.render(text); addCopy(el); $("msgs").scrollTop=1e9; }
+/* every ready-to-copy block (cover letter, answers) gets a one-tap copy button */
+function addCopy(el){ el.querySelectorAll("pre").forEach(pre=>{ const b=document.createElement("button"); b.type="button"; b.className="cpy"; b.textContent="📋 "+C().copy;
+  b.onclick=()=>copyText(pre.innerText.trim()); pre.after(b); }); }
+async function copyText(t){ try{ await navigator.clipboard.writeText(t); }catch(_){ const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); try{document.execCommand("copy")}catch(_){} a.remove(); } toast(C().copied,1500); }
+function toast(msg,ms){ const t=$("toast"); t.textContent=msg; t.hidden=false; clearTimeout(t._t); t._t=setTimeout(()=>t.hidden=true,ms||3000); }
 function speak(t){ if(window.LibDobby) LibDobby.say(t); else window.LibVoice.speak(window.LibVoice.shortSpoken(t)); }   // always the SHORT spoken version, never the table
 function stopSpeaking(){ window.LibVoice.stop(); }
 /* "جهزي تقديمي" on a job card: Dobby reads the job page (the link is fetched like a pasted one) and writes what she pastes into the form. */
 function applyPrompt(x){
   const u=safeUrl(x.url), info=[x.title_en||x.title,x.sub].filter(Boolean).join(" · ");
   return lang==="ar"
-    ?`ساعديني أقدّم بسرعة على: ${info}${u?"\n"+u:""}\nاكتبي لي جاهز للنسخ: 1) خطاب تغطية قصير بالإنجليزي (5-6 أسطر) 2) جواب قصير لـ "Why do you want this role?" 3) أهم 3 كلمات مفتاحية من الإعلان أحطها في سيرتي. وقولي لي إذا الوظيفة تطلب خبرة أكثر من سنة.`
-    :`Help me apply quickly to: ${info}${u?"\n"+u:""}\nWrite, ready to copy: 1) a short cover letter (5-6 lines) 2) a short answer to "Why do you want this role?" 3) the top 3 keywords from the ad to put in my CV. Tell me if it asks for more than 1 year of experience.`;
+    ?`ساعديني أقدّم بسرعة على: ${info}${u?"\n"+u:""}\nاكتبي لي جاهز للنسخ: 1) خطاب تغطية قصير بالإنجليزي (5-6 أسطر) 2) جواب قصير لـ "Why do you want this role?" 3) أهم 3 كلمات مفتاحية من الإعلان أحطها في سيرتي 4) 3 نقاط لسيرتي مفصّلة على هذي الوظيفة من ملفي. وقولي لي إذا الوظيفة تطلب خبرة أكثر من سنة.`
+    :`Help me apply quickly to: ${info}${u?"\n"+u:""}\nWrite, ready to copy: 1) a short cover letter (5-6 lines) 2) a short answer to "Why do you want this role?" 3) the top 3 keywords from the ad to put in my CV 4) 3 CV bullet points tailored to this job, from my profile. Tell me if it asks for more than 1 year of experience.`;
 }
 async function ask(text){
   if(busy||!text.trim()) return;
@@ -366,7 +379,7 @@ async function ask(text){
     if(window.LibAttach){ bubble.textContent=C().think; await LibAttach.fromText(text); $("msgs").appendChild(bubble.closest(".m")); }
     const doc=window.LibAttach?LibAttach.contextFor(text):null;
     const study=window.LibClf&&LibClf.study(text);
-    const {data,error}=await sb.functions.invoke("cat",{body:{messages:history,name:name,doc,...(study?{study:"clf",progress:LibClf.progress()}:{})}});
+    const {data,error}=await sb.functions.invoke("cat",{body:{messages:history,name:name,doc,...(applyProfile?{profile:applyProfile}:{}),...(study?{study:"clf",progress:LibClf.progress()}:{})}});
     if(error||!data||!data.text) throw (error||new Error("empty"));
     setReply(bubble,data.text); history.push({role:"assistant",content:data.text}); setPose("explain",4000); if(voice) speak(data.text);
   }catch(e){ try{ if(e&&e.context&&e.context.json) console.error("cat error body:",await e.context.json()); }catch(_){} console.error(e); bubble.dataset.raw=C().err; bubble.textContent=C().err; history.pop(); setPose("happy"); }
@@ -388,7 +401,7 @@ function setChatOpen(open){
 function setChatMode(m){ chatMode=m; try{localStorage.setItem("lib-chat-mode",m)}catch(_){} setChatOpen(!$("chat").hidden); paintTools(); $("msgs").scrollTop=1e9; }
 function growAsk(){ const a=$("askIn"); a.style.height="auto"; a.style.height=Math.min(a.scrollHeight,160)+"px"; }
 function openChat(noFocus){ setChatOpen(true); paintCat(); $("msgs").scrollTop=1e9; if(!noFocus) $("askIn").focus(); }
-function onStatus(it){ if(it.status===2){ setPose("celebrate",3000); const t=$("toast"); t.textContent=C().done(it.title); t.hidden=false; clearTimeout(t._t); t._t=setTimeout(()=>t.hidden=true,3000); } }
+function onStatus(it){ if(it.status===2){ setPose("celebrate",3000); const t=$("toast"); t.textContent=it.type==="job"?C().applied(it.title):C().done(it.title); t.hidden=false; clearTimeout(t._t); t._t=setTimeout(()=>t.hidden=true,3000); } }
 /* closing the panel also stops Dobby (conversation mode would otherwise keep listening) */
 function closeChat(){ setChatOpen(false); if(window.LibDobby) LibDobby.stop(); }
 $("cat").onclick=()=>{ $("chat").hidden?openChat():closeChat(); };
@@ -401,7 +414,7 @@ document.addEventListener("click",e=>{
   closeChat();
 });
 $("sizeBtn").onclick=()=>setChatMode(chatMode==="full"?"dock":"full");
-$("newChat").onclick=()=>{ if(busy) return; if(window.LibDobby) LibDobby.stop(); if(window.LibAttach) LibAttach.clear(); if(window.LibChats) LibChats.reset(); if(window.LibClf) LibClf.reset(); history.length=0; paintCat(); $("askIn").focus(); };
+$("newChat").onclick=()=>{ if(busy) return; if(window.LibDobby) LibDobby.stop(); if(window.LibAttach) LibAttach.clear(); if(window.LibChats) LibChats.reset(); if(window.LibClf) LibClf.reset(); applyProfile=""; history.length=0; paintCat(); $("askIn").focus(); };
 addEventListener("keydown",e=>{
   if(e.key!=="Escape"||$("chat").hidden) return;
   if(!$("setForm").hidden){ $("setForm").hidden=true; $("setBtn").setAttribute("aria-expanded","false"); return; }
@@ -411,7 +424,7 @@ $("setBtn").onclick=()=>{ const f=$("setForm"); f.hidden=!f.hidden; $("setBtn").
 $("voiceBtn").onclick=()=>{ voice=!voice; $("voiceBtn").setAttribute("aria-pressed",voice); if(!voice) stopSpeaking(); };
 $("setForm").onsubmit=async e=>{ e.preventDefault(); name=$("nameIn").value.trim(); ttsVoice=$("voiceSel").value||"noura"; paintCat(); $("setForm").hidden=true; $("setBtn").setAttribute("aria-expanded","false"); await sb.from("config").upsert({key:"assistant",value:{name,voice:ttsVoice}}); };
 /* surface used by dobby.js (voice conversation) */
-window.LibApp={ sb, cfg, $, esc, C, nm, lang:()=>lang, history:()=>history, busy:()=>busy, setBusy:v=>{busy=v}, addMsg, setReply, setPose, openChat, ask,
+window.LibApp={ sb, cfg, $, esc, C, nm, copyText, toast, U, lang:()=>lang, history:()=>history, busy:()=>busy, setBusy:v=>{busy=v}, addMsg, setReply, setPose, openChat, ask,
   name:()=>name, ttsVoice:()=>ttsVoice, token:async()=>{const {data}=await sb.auth.getSession();return data.session&&data.session.access_token} };
 $("askForm").onsubmit=e=>{ e.preventDefault(); if(window.LibChats) LibChats.hideList(); const v=$("askIn").value; $("askIn").value=""; growAsk(); ask(v); };
 $("askIn").addEventListener("input",growAsk);

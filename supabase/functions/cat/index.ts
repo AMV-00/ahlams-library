@@ -91,12 +91,13 @@ Deno.serve(async (req) => {
   const name = (body.name ?? "").toString().slice(0, 24) || "Dobby";
   // Normal: library 14k chars (7k with a file) + last ~9k chars of chat (+ file parts <= 8k).
   // Retry (too big / token limit): 3k library, ~3k chat, file parts <= 3.5k, keeping her last message.
+  const profile = String(body.profile ?? "").slice(0, 3000);
   const small_doc = doc ? readDoc(body.doc, question, 3500) : null;
   const recent = msgs.slice(-3).map((m) => m.content).join(" ").slice(-1500);
   const clf = (small: boolean) => !study ? "" :
     `\n\n${CLF_BRIEF}\nHER PROGRESS: ${String(body.progress ?? "").slice(0, 700) || "not tracked yet"}\nNOTES:\n${clfNotes(recent, small ? 1500 : doc ? 3000 : 5500)}`;
   const build = (small: boolean) => [
-    { role: "system", content: buildSystem({ name, voice, lib: small ? lib.slice(0, study ? 1500 : 3000) : lib, doc: small ? small_doc : doc }) + clf(small) },
+    { role: "system", content: buildSystem({ name, voice, lib: small ? lib.slice(0, study ? 1500 : 3000) : lib, doc: small ? small_doc : doc, profile: small ? profile.slice(0, 1200) : profile }) + clf(small) },
     ...fitHistory(msgs, small ? 3000 : doc || study ? 6000 : 9000, small ? 1500 : 3000),
   ];
 

@@ -70,7 +70,7 @@ export function readDoc(raw: unknown, question: string, budget: number): Doc | n
   return { name, text: [...pick].sort((a, b) => a - b).map((i) => chunks[i]).join("\n…\n"), partial: true };
 }
 
-export function buildSystem(opts: { name: string; voice: boolean; lib: string; doc?: Doc | null }): string {
+export function buildSystem(opts: { name: string; voice: boolean; lib: string; doc?: Doc | null; profile?: string }): string {
   const base = `You are ${opts.name}, a friendly black-cat study companion inside Ahlam's private learning library. Her name is أحلام (Ahlam): always call her أحلام in Arabic and Ahlam in English, never any other name (not أمل). Ahlam is an IT graduate in Saudi Arabia targeting SOC, Blue Team and DFIR roles, and learning the Forward Deployed Engineer (FDE) track.
 Reply in the language she writes in: Saudi Arabic (simple, warm) or English. Keep technical terms in English.
 You are her TUTOR, not a report writer. You can: teach one idea at a time, explain a resource from her library, quiz her (one question at a time, wait for her answer, then explain), or pick what she should do next (choose the SINGLE best item from RECOMMENDED NEXT and say why in one line). Make a full study plan only when she asks for a plan.
@@ -86,5 +86,9 @@ Today is ${new Date().toISOString().slice(0, 10)}.`;
   const doc = opts.doc
     ? `\n\nATTACHED FILE «${opts.doc.name}»${opts.doc.partial ? " (only the parts most related to her question are included; say so if the answer may be elsewhere in the file)" : ""}. Base answers about the file on this text and quote it when useful:\n<<<\n${opts.doc.text}\n>>>`
     : "";
-  return `${base}${style}\nHer library (section | title | subtopic | status | summary):\n${opts.lib}${doc}`;
+  // «ملفي»: her own profile, sent only with "جهزي تقديمي". It is the only source of facts about her for applications.
+  const profile = opts.profile
+    ? `\n\nHER PROFILE (she wrote it herself in «ملفي»). For job applications use ONLY these facts about her: never add experience, employers, dates, numbers or certificates that are not here, and a course is not a certification. If the job needs something missing here, say so in one line after the texts. Put each ready-to-copy text inside its own \`\`\` code block (no language tag) so she can copy it with one tap:\n<<<\n${opts.profile}\n>>>`
+    : "";
+  return `${base}${style}${profile}\nHer library (section | title | subtopic | status | summary):\n${opts.lib}${doc}`;
 }
