@@ -1,0 +1,71 @@
+{
+  "items": [
+    {
+      "id": "c-jobs-penny-it-graduate-training",
+      "title": "تدريب حديثي التخرج في قسم تقنية المعلومات - بيني للبرمجيات",
+      "title_en": "Fresh Graduate Training - IT Department (Penny Software)",
+      "tab": "c-jobs",
+      "type": "job",
+      "sub": "الرياض · برنامج خريجين · حديث تخرج",
+      "summary_ar": "فرصة تدريب لحديثي التخرج في قسم تقنية المعلومات بشركة بيني للبرمجيات، نظام هجين في الرياض. يتحدد المسار بعد المقابلة حسب مهاراتك.",
+      "summary_en": "Training opportunity for fresh graduates in Penny Software's IT department, hybrid in Riyadh. Track is set after the interview.",
+      "url": "https://penny.whitecarrot.ai/jobs/c018dc62-a1e4-4f40-be91-645d141d10f8",
+      "added": "2026-12-20",
+      "notes": "المصدر: jobzaty (16 ديسمبر) + صفحة الشركة على Whitecarrot (مفتوحة). التقديم: رابط مباشر بزر Apply، سيرة ذاتية ثم مقابلة. ما ذُكر آخر موعد."
+    },
+    {
+      "id": "c-jobs-loreal-graduate-trainee-supply-chain",
+      "title": "برنامج تدريب الخريجين - سلاسل الإمداد - لوريال",
+      "title_en": "Graduate Trainee - Supply Chain (L'Oréal)",
+      "tab": "c-jobs",
+      "type": "job",
+      "sub": "جدة · برنامج خريجين · حديث تخرج",
+      "summary_ar": "برنامج تدريب خريجين في سلاسل الإمداد بلوريال جدة، لطلاب السنة الأخيرة وحديثي التخرج بدون تخصص محدد. يحتاج عربي وإنجليزي بطلاقة.",
+      "summary_en": "L'Oréal graduate trainee in supply chain, Jeddah. Final-year students or recent graduates, any major, fluent Arabic and English.",
+      "url": "https://careers.loreal.com/en/job/jeddah/graduate-trainee-supply-chain/3456/47763965056",
+      "added": "2026-12-20",
+      "notes": "المصدر: careers.loreal.com (نُشر 14 ديسمبر، مفتوح). التقديم: رابط مباشر بزر Apply، سيرة ذاتية. عقد تدريب (internship). ما ذُكر آخر موعد."
+    },
+    {
+      "id": "c-jobs-loreal-graduate-trainee-luxury",
+      "title": "برنامج تدريب الخريجين - قسم المنتجات الفاخرة - لوريال",
+      "title_en": "Graduate Trainee - Luxury Division (L'Oréal)",
+      "tab": "c-jobs",
+      "type": "job",
+      "sub": "جدة · برنامج خريجين · حديث تخرج",
+      "summary_ar": "برنامج تدريب خريجين في قسم المنتجات الفاخرة بلوريال جدة، لطلاب السنة الأخيرة وحديثي التخرج بأي تخصص.",
+      "summary_en": "L'Oréal graduate trainee in the Luxury Division, Jeddah. Final-year students or recent graduates, any major.",
+      "url": "https://careers.loreal.com/en/job/jeddah/graduate-trainee-luxury-division/3456/47773082880",
+      "added": "2026-12-20",
+      "notes": "المصدر: careers.loreal.com (نُشر 14 ديسمبر، مفتوح). التقديم: رابط مباشر بزر Apply، سيرة ذاتية. ما ذُكر آخر موعد."
+    },
+    {
+      "id": "c-jobs-safe-tamheer-cybersecurity",
+      "title": "متدرب تمهير - الأمن السيبراني - الشركة الوطنية للخدمات الأمنية (سيف)",
+      "title_en": "Tamheer Trainee - Cyber Security (SAFE)",
+      "tab": "c-jobs",
+      "type": "job",
+      "sub": "الرياض · أمن سيبراني · 0-1 سنة",
+      "summary_ar": "تدريب تمهير في الأمن السيبراني بشركة سيف بالرياض، لخريجي الأمن السيبراني أو تقنية المعلومات أو علوم الحاسب، بدون خبرة أو أقل من سنة.",
+      "summary_en": "Tamheer cyber security trainee at SAFE, Riyadh. Bachelor's in cyber security, IT or CS; no experience or under one year.",
+      "url": "https://fa-esiu-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2001/job/386",
+      "due": "2026-12-31",
+      "added": "2026-12-20",
+      "notes": "المصدر: jobzaty (نُشر 15 نوفمبر). التقديم: بوابة توظيف سيف (Oracle) بالسيرة، ولازم تكونين مسجلة في موقع هدف وغير موظفة. غير متحقق من المصدر (صفحة Oracle ما فتحت من هنا)."
+    },
+    {
+      "id": "c-jobs-duncan-ross-l1-field-support",
+      "title": "مهندس دعم ميداني L1 (سعودي) - Duncan & Ross",
+      "title_en": "L1 Field Support Engineer (Saudi National) - Duncan & Ross",
+      "tab": "c-jobs",
+      "type": "job",
+      "sub": "الرياض · دعم تقني · مبتدئ",
+      "summary_ar": "وظيفة دعم فني مستوى أول (L1) للمستخدمين وصيانة الأجهزة في الرياض مع زيارات لجدة والخبر. الإعلان يقول ما تحتاج خبرة، ومعرفة أنظمة التذاكر مثل ServiceNow ميزة.",
+      "summary_en": "L1 end-user and hardware support role in Riyadh with site visits to Jeddah and Khobar. No experience required per the ad; ServiceNow familiarity is a plus.",
+      "url": "https://sabbar.com/en/jobs/c-riyadh-r-l-field-support-engineer-saudi-national/id-64ae265d-e780-474c-899e-40a4c397793d",
+      "added": "2026-12-20",
+      "notes": "المصدر: صبّار (نُشر 19-20 ديسمبر). التقديم: زر Apply في صبّار بالسيرة. للسعوديين فقط."
+    }
+  ],
+  "prune_expired": ["c-jobs", "c-madinah"]
+}
